@@ -224,6 +224,12 @@ my $usage =<<__EOUSAGE__;
 #
 #  --umi_tag <string>                 : SAM tag holding the umi in the --transcripts read headers or --LR_bam records (default: $UMI_TAG)
 #
+#                                       note: the cell barcode and umi are retained for reporting only. Fusion read counts
+#                                       (num_LR) and FFPM values are NOT umi-deduplicated, and neither are the
+#                                       --min_num_LR, --min_LR_novel_junction_support, or --min_FFPM thresholds.
+#                                       For umi-deduplicated per-fusion and per-cell counts, run
+#                                       util/sc/fusion_cell_umi_summary.py on the final fusion predictions.
+#
 #  --FI_extra_params <string>         : extra parameters to give to FusionInspector (eg. "--STAR_xtra_params '--limitBAMsortRAM 61419850732' "
 #
 #

@@ -1,3 +1,9 @@
+# CTAT-LR-Fusion devel (unreleased)
+- bugfix - util/sc/10x_ubam_to_fastq.py and util/sc/sc-Kinnex_ubam_to_fastq.py read an uninitialized variable for the cell barcode, so a read lacking a CB tag silently inherited the previous read's cell barcode, or crashed with an UnboundLocalError if it was the first read. Such reads now get 'NA' as intended.
+- documents single-cell input handling in the wiki: CB/UB tag autodetection, the CB^UMI^readname naming, the --cb_tag/--umi_tag and --no_sc_read_rename options, and util/sc/fusion_cell_umi_summary.py for umi-deduplicated per-fusion and per-cell counts
+- the --umi_tag usage text now states that num_LR and FFPM (and the --min_num_LR, --min_LR_novel_junction_support, and --min_FFPM thresholds) are not umi-deduplicated, and points to util/sc/fusion_cell_umi_summary.py
+
+
 # CTAT-LR-Fusion v1.6.1 November 12, 2026
 - bugfix - WDL no longer fails when phase 1 finds no fusion candidates (ctat-LR-fusion stops early without writing reports); it now outputs header-only fusion reports and an empty IGV archive
 - bugfix - --max_IGV_LR_per_fusion was documented but not parsed, so the IGV/--vis per-fusion read cap was always 100; it is now honored
