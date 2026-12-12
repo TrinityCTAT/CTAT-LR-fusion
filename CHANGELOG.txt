@@ -1,4 +1,4 @@
-# CTAT-LR-Fusion devel (unreleased)
+# CTAT-LR-Fusion v1.7.0 December 12, 2026
 - --min_trans_overlap_length default lowered from 100 to 25, matching the setting used for all benchmarking in the CTAT-LR-Fusion paper (Genome Research 2025). At 100, fusions whose 5' partner contributes only a short exon were missed, eg. TMPRSS2::ERG in the SeraCare v4 control, where reads carry only the 78 bp TMPRSS2 exon 1
 - WDL: adds a min_trans_overlap_length input (default 25)
 - bugfix - util/sc/10x_ubam_to_fastq.py and util/sc/sc-Kinnex_ubam_to_fastq.py read an uninitialized variable for the cell barcode, so a read lacking a CB tag silently inherited the previous read's cell barcode, or crashed with an UnboundLocalError if it was the first read. Such reads now get 'NA' as intended.
