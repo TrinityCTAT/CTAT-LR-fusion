@@ -160,7 +160,7 @@ Pass if:
 - `--min_num_LR` (default: 1) - Minimum long reads with canonical splicing
 - `--min_LR_novel_junction_support` (default: 2) - Min LR for non-canonical junctions
 - `--min_per_id` (default: 70) - Minimum percent identity for alignments
-- `--min_trans_overlap_length` (default: 100) - Min read overlap per gene
+- `--min_trans_overlap_length` (default: 25) - Min read overlap per gene
 - `--max_foldback_frac` (default: 0.5) - Maximum fraction of reads that can be fold-backs (set to 1.0 to disable)
 
 ### FFPM and Phase Control

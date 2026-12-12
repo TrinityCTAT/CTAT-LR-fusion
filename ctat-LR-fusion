@@ -80,7 +80,7 @@ my $FI_extra_params = "";
 
 #my $min_mapping_quality = 20;
 
-my $min_trans_overlap_length = 100;
+my $min_trans_overlap_length = 25;
 
 my $FRAC_FFPM_THRESH_PHASE1 = 0.6;
 
