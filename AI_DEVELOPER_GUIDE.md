@@ -14,7 +14,7 @@
 
 ## Architecture: Two-Phase Detection Pipeline
 
-### Phase 1: Initial Candidate Detection (Lines 420-570 in ctat-LR-fusion)
+### Phase 1: Initial Candidate Detection
 
 **Goal:** Identify preliminary fusion candidates from chimeric alignments
 
@@ -29,7 +29,7 @@
 8. **Limit candidates** - cap at `max_phase1_candidates` (default: 10,000)
 9. **Extract candidate reads** - prepare for phase 2 (unless `--max_rigor` mode)
 
-### Phase 2: Precise Breakpoint Resolution (Lines 580-700 in ctat-LR-fusion)
+### Phase 2: Precise Breakpoint Resolution
 
 **Goal:** Create fusion contigs and realign for precise breakpoint determination
 
@@ -52,7 +52,7 @@
 
 ### Core Executables
 
-- **[ctat-LR-fusion](ctat-LR-fusion)** - Main driver (Perl, 1180 lines)
+- **[ctat-LR-fusion](ctat-LR-fusion)** - Main driver (Perl)
 - **[ctat-minimap2/](ctat-minimap2/)** - Custom minimap2 with `--only_chimeric` flag
 - **[FusionInspector/](FusionInspector/)** - Submodule for short-read validation
 - **[FusionAnnotator/](FusionAnnotator/)** - Submodule for fusion annotation
@@ -62,8 +62,8 @@
 
 **Phase 1 - Candidate Identification:**
 - `SAM_to_gxf.pl` - Convert BAM/SAM to GFF3 alignment format
-- `genome_gff3_to_chim_summary.pl` - **[KEY]** Map chimeric alignments to genes (682 lines)
-- `identify_prelim_fusion_transcript_candidates.pl` - **[KEY]** Aggregate and filter candidates (325 lines)
+- `genome_gff3_to_chim_summary.pl` - **[KEY]** Map chimeric alignments to genes
+- `identify_prelim_fusion_transcript_candidates.pl` - **[KEY]** Aggregate and filter candidates
 - `retrieve_reads_for_fusion_transcript_candidates.pl` - Extract reads for phase 2
 - `revise_fusion_reads_fasta.pl` - Update read set based on candidates
 
@@ -129,19 +129,19 @@ The optional `FOLDBACK` flag indicates fold-back alignments where segments physi
 
 ### Step 2: Aggregate and Compute Statistics ([util/identify_prelim_fusion_transcript_candidates.pl](util/identify_prelim_fusion_transcript_candidates.pl))
 
-**Aggregation (lines 126-172):**
+**Aggregation (`parse_chims`):**
 - Group all reads by fusion pair (geneA--geneB)
 - **Track fold-back alignments** - count reads flagged as "FOLDBACK" separately
 - Collect arrays of: deltaA values, deltaB values, read names, transcript breakpoint distances
 
-**Statistics Computed (lines 175-186):**
+**Statistics Computed (at the end of `parse_chims`):**
 - `median_deltaA`, `median_deltaB` - Median distances
 - `min_deltaA`, `min_deltaB` - **Minimum distances (used for filtering)**
 - `median_trans_brkpt_delta` - Median distance between breakpoints
 - `min_trans_brkpt_delta` - Minimum breakpoint separation
 - `num_reads` - Total read count
 
-### Step 3: Filter Preliminary Candidates (lines 234-264)
+### Step 3: Filter Preliminary Candidates (`filter_chims`, same script)
 
 **Filtering Logic (ALL conditions must be met):**
 
@@ -486,26 +486,44 @@ See [CHANGELOG.txt](CHANGELOG.txt) for the full history.
 
 ## Quick Reference: Key Code Sections
 
+Code is referenced here by function name or by text to search for, since line numbers go stale.
+
 ### Main Driver ([ctat-LR-fusion](ctat-LR-fusion))
-- Lines 1-90: Variable declarations and defaults
-- Lines 92-223: Usage documentation
-- Lines 225-360: Argument parsing and validation
-- Lines 420-570: Phase 1 (candidate detection)
-- Lines 580-700: Phase 2 (fusion contig alignment)
-- Lines 700-830: Filtering and final output
-- Lines 830-880: IGV report generation
-- Lines 900-1180: Helper functions
+
+Usage, defaults, and argument parsing (`&GetOptions`) come first. The pipeline itself is one long `main:` block rather than separate
+functions, so search for these comments, or for the checkpoint name (`*.ok`) of the step of interest:
+
+| Section | Search for |
+|---|---|
+| Phase 1: read alignment | `run_mm2.ok` |
+| Phase 1: chimeric reads mapped to genes | `generate initial chim report` |
+| Phase 1: candidate selection | `Extract candidate chimeric reads and create FI list` |
+| Phase 2: start, fusion contigs | `start new checkpoints for phase 2` |
+| Phase 2: read alignment to the contigs | `LR-FI.mm2.ok` |
+| Phase 2: fusion evidence extraction | `LR-FI.mm2.sam_to_gff3.extract_fusions.ok` |
+| Short reads (FusionInspector) | `Add regular FI for short reads` |
+| Preliminary report | `Preliminary fusion reporting` |
+| Filtering | `Fusion filtering` |
+| Final report | `Copy final fusions file as the deliverable` |
+
+Functions:
+- `reads_have_sc_header_tags`, `bam_has_sc_tags` - Detect single-cell inputs
+- `prep_minimap2_reference` - Build the minimap2 index and splice bed for the fusion contigs
+- `include_IGV_REPORTS` - Prepare the IGV files and tarball, and the html if `--vis`
+- `count_reads_from_transcripts_input`, `count_reads_from_bam` - Total read count for FFPM
+- `count_num_fusions` - Used to stop early when phase 1 finds no candidates
 
 ### genome_gff3_to_chim_summary.pl
-- Lines 60-160: Parse GTF and build interval trees
-- Lines 163-295: Main alignment evaluation loop
-- Lines 413-580: Map alignments to exon junctions (key algorithm)
+- `parse_ref_annotations` - Parse the GTF
+- `build_ref_annot_interval_trees` - Build interval trees for gene lookup
+- `evaluate_target_alignments` - Main evaluation of the alignments of each read
+- `map_to_annotated_exon_junctions` - Map alignments to exon junctions (key algorithm)
+- `is_foldback_alignment` - Detect fold-back artifacts
 
 ### identify_prelim_fusion_transcript_candidates.pl
-- Lines 99-123: Main workflow
-- Lines 126-186: Parse and aggregate fusion candidates
-- Lines 234-264: Filter candidates by FFPM and delta thresholds
-- Lines 267-325: Write output summaries
+- `parse_chims` - Parse and aggregate reads by fusion, and compute statistics
+- `filter_chims` - Filter candidates by read count, FFPM, fold-back fraction, and delta thresholds
+- `write_candidates_summary` - Write output summaries
 
 ---
 
