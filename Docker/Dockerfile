@@ -147,8 +147,8 @@ RUN wget https://github.com/samtools/samtools/releases/download/1.21/samtools-1.
 WORKDIR $SRC
 
 
-ENV ctat_LR_fusion_version=1.7.0
-ENV CTAT_LR_FUSION_CO=d384a7abcd4542ce3ef76fde87df2cf83d6ef8bd
+ENV ctat_LR_fusion_version=1.7.1
+ENV CTAT_LR_FUSION_CO=5c8a052d26a906a38f118aa29f41fe4e6c2cdbfd
 
 RUN git clone --recursive https://github.com/TrinityCTAT/CTAT-LR-fusion.git  && \
 	cd CTAT-LR-fusion && \
