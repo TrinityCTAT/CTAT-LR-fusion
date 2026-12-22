@@ -241,7 +241,7 @@ sub compute_mean_val {
 
 ####
 sub compute_median_val {
-    my @vals = @_;
+    my @vals = sort {$a<=>$b} @_;
     my $num_vals = scalar @vals;
 
     if ($num_vals == 1) {

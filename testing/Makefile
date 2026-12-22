@@ -52,6 +52,10 @@ test_excl_shortreads_bam_input:
 test_excl_shortreads_set_num_total_reads:
 	../ctat-LR-fusion -T transcripts.fa --genome_lib_dir ${CTAT_GENOME_LIB} -o ctat_LR_fusion_outdir.excl_short.setNumReads --vis --extract_fusion_LR_fasta fusion_ev_LR.reads.fa --min_trans_overlap_length 75 --num_total_reads 500000
 
+# quick test of phase 1 candidate statistics and filtering, no genome lib needed.
+test_prelim_candidates:
+	./test_identify_prelim_fusion_candidates.py
+
 ###########################################################
 #################### Single cell ##########################
 # synthetic single-cell inputs: the bulk test reads with fake CB:Z: and UB:Z: tags added,
