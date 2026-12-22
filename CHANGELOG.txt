@@ -1,3 +1,7 @@
+# Unreleased (WDL only; compatible with the v1.7.0 docker image)
+- WDL: for single-cell inputs (fusion reads named as CB^UMI^readname), runs util/sc/fusion_cell_umi_summary.py and outputs sc_fusion_summary, sc_cell_fusion_counts, and sc_read_umi_assignments
+
+
 # CTAT-LR-Fusion v1.7.0 December 12, 2026
 - --min_trans_overlap_length default lowered from 100 to 25, matching the setting used for all benchmarking in the CTAT-LR-Fusion paper (Genome Research 2025). At 100, fusions whose 5' partner contributes only a short exon were missed, eg. TMPRSS2::ERG in the SeraCare v4 control, where reads carry only the 78 bp TMPRSS2 exon 1
 - WDL: adds a min_trans_overlap_length input (default 25)

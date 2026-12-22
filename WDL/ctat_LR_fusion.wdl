@@ -77,6 +77,9 @@ workflow ctat_LR_fusion_wf {
          File prelim_fusion_report_abridged = CTAT_LR_FUSION_TASK.prelim_fusion_report_abridged
          File? fusion_report_html = CTAT_LR_FUSION_TASK.fusion_report_html
          File igv_tar = CTAT_LR_FUSION_TASK.igv_tar
+         File? sc_fusion_summary = CTAT_LR_FUSION_TASK.sc_fusion_summary
+         File? sc_cell_fusion_counts = CTAT_LR_FUSION_TASK.sc_cell_fusion_counts
+         File? sc_read_umi_assignments = CTAT_LR_FUSION_TASK.sc_read_umi_assignments
      }
 }
 
@@ -176,6 +179,28 @@ task CTAT_LR_FUSION_TASK {
     mv ctat_LR_fusion_outdir/ctat-LR-fusion.fusion_predictions.tsv ~{sample_name}.ctat-LR-fusion.fusion_predictions.tsv
     mv ctat_LR_fusion_outdir/ctat-LR-fusion.fusion_predictions.abridged.tsv ~{sample_name}.ctat-LR-fusion.fusion_predictions.abridged.tsv 
 
+    # single-cell reads are named CB^UMI^readname. If all the fusion reads are named this way, generate the
+    # cell and umi-deduplicated summaries. Otherwise (bulk data, or no fusions), they are skipped.
+    is_single_cell=$(python3 -c 'if True:  # (keeps this valid regardless of leading indentation)
+        import sys
+        with open(sys.argv[1]) as fh:
+            acc_col = next(fh).rstrip("\n").split("\t").index("LR_accessions")
+            accs = [acc for line in fh for acc in line.rstrip("\n").split("\t")[acc_col].split(",") if acc not in ("", ".", "NA")]
+        print("true" if accs and all(acc.count("^") >= 2 for acc in accs) else "false")
+    ' ~{sample_name}.ctat-LR-fusion.fusion_predictions.tsv)
+
+    if [ "${is_single_cell}" = "true" ]; then
+        "$(dirname "$(readlink -f "$(which ctat-LR-fusion)")")"/util/sc/fusion_cell_umi_summary.py \
+            --fusions ~{sample_name}.ctat-LR-fusion.fusion_predictions.tsv \
+            --output_prefix ~{sample_name}.ctat-LR-fusion.sc
+
+        gzip ~{sample_name}.ctat-LR-fusion.sc.fusion_summary.tsv \
+             ~{sample_name}.ctat-LR-fusion.sc.cell_fusion_counts.tsv \
+             ~{sample_name}.ctat-LR-fusion.sc.read_umi_assignments.tsv
+    else
+        echo "-no fusion reads, or not all named as CB^UMI^readname, skipping single-cell summaries"
+    fi
+
     gzip ~{sample_name}.ctat-LR-fusion.fusion_predictions.preliminary.tsv \
          ~{sample_name}.ctat-LR-fusion.fusion_predictions.preliminary.abridged.tsv \
          ~{sample_name}.ctat-LR-fusion.fusion_predictions.tsv \
@@ -215,6 +240,11 @@ task CTAT_LR_FUSION_TASK {
 
       File? fusion_report_html="~{sample_name}.ctat-LR-fusion.fusion_inspector_web.html"
       File igv_tar="~{sample_name}.ctat-LR-fusion.igv.tar.gz"
+
+      # only for single-cell inputs
+      File? sc_fusion_summary="~{sample_name}.ctat-LR-fusion.sc.fusion_summary.tsv.gz"
+      File? sc_cell_fusion_counts="~{sample_name}.ctat-LR-fusion.sc.cell_fusion_counts.tsv.gz"
+      File? sc_read_umi_assignments="~{sample_name}.ctat-LR-fusion.sc.read_umi_assignments.tsv.gz"
     }
     
 
