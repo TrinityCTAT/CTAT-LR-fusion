@@ -454,6 +454,11 @@ Development happens on `devel`; releases are merged to `main` and tagged `ctat-L
    gh release create ctat-LR-fusion-vX.Y.Z CTAT-LR-fusion-vX.Y.Z.FULL.tar.gz \
        --title "CTAT-LR-Fusion vX.Y.Z" --notes-file release_notes.md
    ```
+7. **Point docker `latest` at the release.** `latest` should always be the latest official release, and it is the WDL's default image:
+   ```bash
+   docker tag trinityctat/ctat_lr_fusion:X.Y.Z trinityctat/ctat_lr_fusion:latest
+   docker push trinityctat/ctat_lr_fusion:latest
+   ```
 
 ---
 
