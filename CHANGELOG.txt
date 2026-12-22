@@ -1,7 +1,9 @@
-# Unreleased (WDL and util/sc additions only; compatible with the v1.7.0 docker image)
+# CTAT-LR-Fusion v1.7.1 December 22, 2026
+- bugfix - the median_deltaA, median_deltaB, and median_trans_brkpt_delta columns of the phase 1 candidate tables (chimeric_read_candidates.preliminary_candidates_info_from_chims_described*, in fusion_intermediates_dir) were computed without sorting the values, and so could be wrong for candidates with three or more reads. Fusion predictions are not affected, as these columns are not used for filtering or in the final reports
 - WDL: for single-cell inputs (fusion reads named as CB^UMI^readname), runs util/sc/fusion_cell_umi_summary.py and outputs sc_fusion_summary, sc_cell_fusion_counts, and sc_read_umi_assignments
-- adds util/sc/fusion_cell_type_enrichment.py: given per-cell fusion counts and user-provided cell labels, identifies tumor cell-enriched fusions (Fisher's exact test with FDR, plus the min cells and tumor fraction criteria used in the CTAT-LR-Fusion paper). Run separately from the WDL; not in the v1.7.0 docker image
+- adds util/sc/fusion_cell_type_enrichment.py: given per-cell fusion counts and user-provided cell labels, identifies tumor cell-enriched fusions (Fisher's exact test with FDR, plus the min cells and tumor fraction criteria used in the CTAT-LR-Fusion paper). Run separately from the WDL
 - adds testing target test_sc_utils, including verification that the tumor-enriched fusions published for the ovarian and melanoma samples are reproduced, using de-identified data
+- updates the developer guide: testing, running the WDL locally, single-cell utilities, and references to code by function name
 
 
 # CTAT-LR-Fusion v1.7.0 December 12, 2026

@@ -364,11 +364,12 @@ ctat-LR-fusion.fusion_inspector_web.html                 # IGV visualization (if
 Targets are in [testing/Makefile](testing/Makefile), run from `testing/`:
 
 - `make test_sc_utils` - unit tests of the `util/sc` scripts. Takes seconds and needs no genome lib.
+- `make test_prelim_candidates` - phase 1 candidate statistics and filtering. Takes seconds and needs no genome lib.
 - `make simple` - one long-read-only run of the pipeline.
 - `make test_single_cell` - `test_sc_utils`, plus pipeline runs on synthetic single-cell fastq and bam inputs.
 - `make all` - everything, including Illumina reads.
 
-All but `test_sc_utils` need `CTAT_GENOME_LIB` set to a `ctat_genome_lib_build_dir`.
+All but `test_sc_utils` and `test_prelim_candidates` need `CTAT_GENOME_LIB` set to a `ctat_genome_lib_build_dir`.
 
 `test_sc_enrichment_published.py` checks that the tumor-enriched fusions in the CTAT-LR-Fusion paper are reproduced, using
 de-identified data. The reads for those samples are controlled access: never add read-level data from them, and see
