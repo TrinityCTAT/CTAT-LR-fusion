@@ -57,7 +57,14 @@ test_excl_shortreads_set_num_total_reads:
 # synthetic single-cell inputs: the bulk test reads with fake CB:Z: and UB:Z: tags added,
 # which ctat-LR-fusion should detect and encode into the read names as CB^UMI^readname
 
-test_single_cell: test_sc_fq test_sc_LR_bam
+test_single_cell: test_sc_utils test_sc_fq test_sc_LR_bam
+
+# quick tests of the util/sc scripts, no genome lib needed. Includes verification that the
+# tumor-enriched fusions published for the ovarian and melanoma samples are reproduced.
+test_sc_utils:
+	./test_fusion_cell_umi_summary.py
+	./test_fusion_cell_type_enrichment.py
+	./test_sc_enrichment_published.py
 
 transcripts.sc.fq.gz: transcripts.fq.gz
 	./sc_test_data.py make_fastq transcripts.fq.gz transcripts.sc.fq.gz

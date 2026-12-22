@@ -1,5 +1,7 @@
-# Unreleased (WDL only; compatible with the v1.7.0 docker image)
+# Unreleased (WDL and util/sc additions only; compatible with the v1.7.0 docker image)
 - WDL: for single-cell inputs (fusion reads named as CB^UMI^readname), runs util/sc/fusion_cell_umi_summary.py and outputs sc_fusion_summary, sc_cell_fusion_counts, and sc_read_umi_assignments
+- adds util/sc/fusion_cell_type_enrichment.py: given per-cell fusion counts and user-provided cell labels, identifies tumor cell-enriched fusions (Fisher's exact test with FDR, plus the min cells and tumor fraction criteria used in the CTAT-LR-Fusion paper). Run separately from the WDL; not in the v1.7.0 docker image
+- adds testing target test_sc_utils, including verification that the tumor-enriched fusions published for the ovarian and melanoma samples are reproduced, using de-identified data
 
 
 # CTAT-LR-Fusion v1.7.0 December 12, 2026
