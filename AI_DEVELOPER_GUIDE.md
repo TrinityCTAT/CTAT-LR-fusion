@@ -81,6 +81,19 @@
 - `create_ctat-LR-fusion_inspector_igvjs.py` - Generate IGV-reports JSON
 - `LR_sam_fusion_read_extractor.pl` - Extract reads for IGV visualization
 
+### Single-Cell Utilities (util/sc/)
+
+The cell barcode and UMI are carried in the read names as `CB^UMI^readname`, and so end up in the `LR_accessions` column of the
+fusion predictions. The pipeline does this renaming itself when it finds the tags (`--cb_tag`, `--umi_tag`). `num_LR` and `FFPM` count reads, not UMIs.
+
+- `encode_cb_umi_in_read_names.py`, `encode_cb_umi_in_sam_read_names.py` - do the renaming; called by the pipeline
+- `fusion_cell_umi_summary.py` - UMI-deduplicated counts per fusion and per cell; run by the WDL when all fusion reads are named this way
+- `fusion_cell_type_enrichment.py` - tumor cell-enriched fusions, from those counts and user-provided cell labels; not run by the pipeline or the WDL
+- `cell_to_fusion_mappings.Rscript` - flat table of fusion, cell, and UMI
+
+Scripts here should need only the python standard library where practical, since the docker image has no scipy. Long-read cell barcodes
+can be the reverse complement of the short-read ones, so check the orientation before joining to cell annotations.
+
 ---
 
 ## Critical Algorithm: Chimeric Alignment to Fusion Candidates
@@ -348,11 +361,59 @@ ctat-LR-fusion.fusion_inspector_web.html                 # IGV visualization (if
 
 **Test Directory:** [testing/](testing/)
 
-**Quick Test:**
-```bash
-cd testing
-# See testing README for specific test datasets and commands
-```
+Targets are in [testing/Makefile](testing/Makefile), run from `testing/`:
+
+- `make test_sc_utils` - unit tests of the `util/sc` scripts. Takes seconds and needs no genome lib.
+- `make simple` - one long-read-only run of the pipeline.
+- `make test_single_cell` - `test_sc_utils`, plus pipeline runs on synthetic single-cell fastq and bam inputs.
+- `make all` - everything, including Illumina reads.
+
+All but `test_sc_utils` need `CTAT_GENOME_LIB` set to a `ctat_genome_lib_build_dir`.
+
+`test_sc_enrichment_published.py` checks that the tumor-enriched fusions in the CTAT-LR-Fusion paper are reproduced, using
+de-identified data. The reads for those samples are controlled access: never add read-level data from them, and see
+[testing/sc_enrichment_data/README.md](testing/sc_enrichment_data/README.md) before changing the files there.
+
+### Testing the WDL Locally
+
+[WDL/ctat_LR_fusion.wdl](WDL/ctat_LR_fusion.wdl) can be run end to end with [miniwdl](https://github.com/chanzuckerberg/miniwdl) and docker:
+
+1. **Lint:** `miniwdl check WDL/ctat_LR_fusion.wdl`
+2. **Build a genome lib tarball** (about 22 GB for GRCh38), leaving out what a long-read-only run doesn't use:
+   ```bash
+   cd $CTAT_GENOME_LIB/..
+   tar -chf /path/to/lib.mm2_only.tar $(ls -d ctat_genome_lib_build_dir/* | \
+       grep -vE 'VIF|star.idx|ctat_mutation_lib|cravat|\.bkup$|splicing_lib|\.bt2$|supplemental|/ref_annot.cdna.fa.idx')
+   ```
+3. **Write `inputs.json`**, using absolute paths. The STAR lib is a required input, but any small placeholder file will do when there are no Illumina reads:
+   ```json
+   {
+     "ctat_LR_fusion_wf.sample_name": "test",
+     "ctat_LR_fusion_wf.LR_bam": "/path/to/testing/transcripts.sc.mm2.bam",
+     "ctat_LR_fusion_wf.genome_lib_tar_mm2_only": "/path/to/lib.mm2_only.tar",
+     "ctat_LR_fusion_wf.genome_lib_tar_with_STAR_idx": "/path/to/placeholder.tar",
+     "ctat_LR_fusion_wf.docker": "trinityctat/ctat_lr_fusion:X.Y.Z",
+     "ctat_LR_fusion_wf.cpu": 7,
+     "ctat_LR_fusion_wf.memory": "27G"
+   }
+   ```
+4. **Run:** `miniwdl run WDL/ctat_LR_fusion.wdl -i inputs.json --copy-input-files -d outdir/.`
+   `--copy-input-files` is needed because the task deletes the genome lib tarball after unpacking it.
+
+Each run takes roughly 6 to 12 minutes and about 45 GB of disk, mostly the copied and unpacked genome lib, which can be deleted afterwards.
+
+Cases worth covering, with the results to expect:
+
+| Input | Expected |
+|---|---|
+| `transcripts.sc.mm2.bam` (from `make transcripts.sc.mm2.bam`) | 8 fusions, and the three `sc_*` outputs |
+| `transcripts.fq.gz` with `vis: true` | the same 8 fusions and `fusion_report_html`, no `sc_*` outputs |
+| random reads | header-only reports and an empty `igv_tar`, no `sc_*` outputs |
+
+### Changing the WDL Without a New Docker Image
+
+The WDL runs the scripts inside the docker image, not those in the repo. A WDL-only change can go to `main` between releases if
+everything it calls is already in the released image. Otherwise, it has to wait for the next image.
 
 ---
 
